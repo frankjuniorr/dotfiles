@@ -1,7 +1,0 @@
-name: homelab-deploys
-root: ~/Dropbox/code/01.github/homelab/homelab-deploys/
-
-windows:
-  - code: $EDITOR .
-  - IA: claude --continue
-  - k9s: k9s

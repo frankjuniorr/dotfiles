@@ -10,8 +10,7 @@ fi
 
 sessions=(
   dotfiles
-  homelab-iac
-  homelab-deploys
+  homelab
 )
 
 for session in "${sessions[@]}"; do
