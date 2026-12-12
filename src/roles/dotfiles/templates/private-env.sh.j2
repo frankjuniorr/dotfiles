@@ -2,3 +2,8 @@
 # This environment variable is automatically used by `gh` (GitHub CLI - `github-cli` package-name).
 # When set, it eliminates the need to manually run `gh auth login`.
 export GITHUB_TOKEN="{{ vault_github_token }}"
+
+# Plane (official task tracker) API access, so Claude Code and scripts don't need to hit 1Password on every call.
+export PLANE_API_KEY="{{ plane_api_key }}"
+export PLANE_API_URL="https://api.plane.so"
+export PLANE_WORKSPACE_SLUG="frank-workspaces"

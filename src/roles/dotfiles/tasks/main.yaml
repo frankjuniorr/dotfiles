@@ -90,12 +90,25 @@
   no_log: true
   tags: [configs]
 
+# `op read` rejects the "|" in the "Homelab | Local" vault name, hence `op item get`.
+- name: "DOTFILES | Read Plane API token from 1Password"
+  ansible.builtin.command: >-
+    op item get "Plane - Access Token Claude Code"
+    --vault "Homelab | Local" --fields credential --reveal
+  register: op_plane_token
+  when: op_status.rc == 0
+  changed_when: false
+  no_log: true
+  tags: [configs]
+
 - name: "DOTFILES | generate private environment variables"
   ansible.builtin.template:
     src: "private-env.sh.j2"
     dest: "{{ ansible_facts.user_dir }}/.config/dotfiles/private-env.sh"
+    mode: "0600"
   vars:
     vault_github_token: "{{ op_github_token.stdout }}"
+    plane_api_key: "{{ op_plane_token.stdout }}"
   when: op_status.rc == 0
   tags: [configs]
 
