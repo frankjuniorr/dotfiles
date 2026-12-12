@@ -1,0 +1,18 @@
+name: Security
+
+# gitleaks over the full history and Trivy over the file system. No paths-ignore
+# on purpose: a secret can be committed in any file.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  security:
+    permissions:
+      contents: read
+      security-events: write
+    uses: frankjuniorr/github-pipelines/.github/workflows/security-scan.yml@v1
