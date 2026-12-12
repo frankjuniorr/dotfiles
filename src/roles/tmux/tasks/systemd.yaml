@@ -20,5 +20,4 @@
     enabled: yes
     scope: user
     daemon_reload: yes
-  when: not (is_docker_build | default(false))
   tags: [configs]

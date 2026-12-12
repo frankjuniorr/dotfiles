@@ -1,0 +1,20 @@
+name: CI
+
+# actionlint over the workflows. The security scan lives in security.yml and the
+# release in release.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Lint
+    permissions:
+      contents: read
+    uses: frankjuniorr/github-pipelines/.github/workflows/lint.yml@v1
+    with:
+      hadolint-dockerfiles: ""

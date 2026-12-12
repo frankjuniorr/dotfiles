@@ -17,7 +17,7 @@
     state: link
   tags: [configs]
 
-- name: "NEOVIM | Full config (Docker/Ubuntu)"
+- name: "NEOVIM | Full config (Arch/Ubuntu)"
   when: not (omarchy_mode | default(false))
   tags: [configs]
   block:

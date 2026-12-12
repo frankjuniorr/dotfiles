@@ -36,14 +36,11 @@
   register: chrome_default_browser
   changed_when: false
   failed_when: false
-  when: not (is_docker_build | default(false))
   tags: [configs]
 
 - name: "Google Chrome | Set as default web browser (GNOME)"
   ansible.builtin.command: xdg-settings set default-web-browser google-chrome.desktop
-  when:
-    - not (is_docker_build | default(false))
-    - chrome_default_browser.stdout | default('') != 'google-chrome.desktop'
+  when: chrome_default_browser.stdout | default('') != 'google-chrome.desktop'
   changed_when: true
   tags: [configs]
 
@@ -57,4 +54,3 @@
   loop:
     - x-www-browser
     - gnome-www-browser
-  when: not (is_docker_build | default(false))
