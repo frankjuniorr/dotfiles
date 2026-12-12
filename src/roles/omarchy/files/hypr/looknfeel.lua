@@ -54,12 +54,13 @@ hl.config({
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
 
--- 1Password always opens maximized on the laptop screen (eDP-1). If eDP-1
+-- 1Password always opens tiled on the laptop screen (eDP-1). If eDP-1
 -- isn't connected, Hyprland ignores the monitor target and the window opens
 -- with its default placement. Matches both the old ("1Password") and the
--- reverse-DNS (com.onepassword.OnePassword) app ids.
+-- reverse-DNS (com.onepassword.OnePassword) app ids. The tag removal undoes
+-- Omarchy's default "+floating-window" for 1Password.
 o.window("^(1[pP]assword|com\\.onepassword\\.OnePassword)$", {
   monitor = "eDP-1",
   float = false,
-  maximize = true,
+  tag = "-floating-window",
 })
