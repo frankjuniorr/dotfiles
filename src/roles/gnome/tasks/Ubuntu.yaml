@@ -31,5 +31,4 @@
     - { schema: org.gnome.shell.extensions.dash-to-dock, key: show-mounts, value: "false" }
   loop_control:
     label: "{{ item.key }}"
-  when: not (is_docker_build | default(false))
   tags: [configs]

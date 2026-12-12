@@ -1,6 +1,6 @@
 # Omarchy compensations — chsh to zsh loses the omarchy-* PATH and mise init
-# that Omarchy's own bash rc provides. Guarded: this file also runs in the
-# busybox container and on Ubuntu, where Omarchy doesn't exist.
+# that Omarchy's own bash rc provides. Guarded: this file also runs on
+# Ubuntu and plain Arch, where Omarchy doesn't exist.
 # Omarchy moved from ~/.local/share/omarchy to /usr/share/omarchy; try both.
 for _omarchy_dir in /usr/share/omarchy "$HOME/.local/share/omarchy"; do
   if [ -d "$_omarchy_dir/bin" ]; then

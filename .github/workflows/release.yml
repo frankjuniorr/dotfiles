@@ -1,0 +1,16 @@
+name: Release
+
+# Publishes the GitHub Release when `just release` pushes a `v*` tag.
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: frankjuniorr/github-pipelines/.github/workflows/release.yml@v1
+    secrets:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }} # optional: AI summary

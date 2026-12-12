@@ -57,32 +57,8 @@ Like Omarchy, this repo uses [`mise`](https://mise.jdx.dev) as the installer for
 ## Cheatsheets and the Omarchy menu
 `navi` cheatsheets live in `src/roles/navi/files/cheats/` (including one for `mise`). On Omarchy, the `omarchy` role adds **Dotfiles**, **Mise** and **Snippets** entries to the Omarchy menu (`~/.config/omarchy/extensions/omarchy-menu.jsonc`).
 
-# Docker image
-A CLI-only environment (`--tags cli`) is built from the `Dockerfile` and published to `ghcr.io/frankjuniorr/dotfiles-env` by GitHub Actions: pushes and PRs only run the lint (actionlint and hadolint), while pushing a `v*` tag runs the full pipeline and publishes the GitHub Release. The image is built and published by the shared [docker-publish workflow](https://github.com/frankjuniorr/github-pipelines/blob/v1/docs/docker-publish.md): it is smoke tested and scanned (report only) before being pushed with SBOM and provenance, then signed with cosign (keyless) and attested. Stable versions also move `latest`. Separately, every PR and push to `main` runs a security scan (gitleaks over the full history, Trivy over the repository files).
+# Releases
+To release, run `just release X.Y.Z` (or `X.Y.Z-rc.N` for a pre-release) on a clean working tree. It updates `CHANGELOG.md`, commits, tags `vX.Y.Z` on the default branch and pushes. The release notes come from the shared [release workflow](https://github.com/frankjuniorr/github-pipelines/blob/v1/docs/release.md) (git-cliff, plus an AI summary when the `OPENROUTER_API_KEY` secret is set).
 
-To release, run `just release X.Y.Z` (or `X.Y.Z-rc.N` for a pre-release) on a clean working tree. It updates `CHANGELOG.md`, commits, tags `vX.Y.Z` on the default branch and pushes. The release notes come from the shared [release workflow](https://github.com/frankjuniorr/github-pipelines/blob/v1/docs/release.md) (git-cliff, plus an AI summary when the `OPENROUTER_API_KEY` secret is set), and the SBOM is attached to the release.
-
-## Verifying the image
-The signing identity is the shared workflow, which any repository can call, so always check the calling repository too. Use cosign v3 or newer.
-```bash
-cosign verify ghcr.io/frankjuniorr/dotfiles-env:X.Y.Z \
-  --certificate-identity-regexp '^https://github\.com/frankjuniorr/github-pipelines/\.github/workflows/docker-publish\.yml@' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-github-workflow-repository frankjuniorr/dotfiles
-
-gh attestation verify oci://ghcr.io/frankjuniorr/dotfiles-env:X.Y.Z --repo frankjuniorr/dotfiles \
-  --signer-workflow frankjuniorr/github-pipelines/.github/workflows/docker-publish.yml
-```
-Releases up to `v1.3.0` were signed by this repository's own workflow and have no attestation. Their signature is on the `linux/amd64` manifest, not on the tag, so verify by that digest (for `1.3.0`):
-```bash
-cosign verify ghcr.io/frankjuniorr/dotfiles-env@sha256:f2f71c68906c78fcdaf8fafd574c027939d0def7f62b0c5072ac95a9a9813dba \
-  --certificate-identity-regexp '^https://github\.com/frankjuniorr/dotfiles/\.github/workflows/docker-build\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com
-```
-
-## Local build
-```bash
-just docker-build    # build locally
-just docker-smoke    # build + run scripts/smoke-test.sh
-just docker-up       # run the container
-```
+# CI
+Every PR and push to `main` runs actionlint over the workflows and a security scan (gitleaks over the full history, Trivy over the repository files).

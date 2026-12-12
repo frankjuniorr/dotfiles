@@ -72,7 +72,6 @@
     path: /usr/bin/ghostty
     link: /usr/bin/x-terminal-emulator
     priority: 50
-  when: not (is_docker_build | default(false))
 
 - name: "Ghostty | Set GNOME default terminal"
   ansible.builtin.command: "gsettings set org.gnome.desktop.default-applications.terminal {{ item.key }} '{{ item.value }}'"
@@ -81,5 +80,4 @@
     - { key: exec-arg, value: "-e" }
   changed_when: false
   failed_when: false
-  when: not (is_docker_build | default(false))
   tags: [configs]

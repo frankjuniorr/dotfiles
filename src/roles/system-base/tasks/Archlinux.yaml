@@ -52,9 +52,7 @@
 # from — see the google-chrome role for the full explanation.
 - name: "{{ ansible_facts.distribution }} | Install emoji picker (emote)"
   ansible.builtin.shell: "script -qec 'echo {{ ansible_become_pass }} | sudo -S -v >/dev/null 2>&1 && yay -S --needed --noconfirm --answerclean None --answerdiff None --answeredit None emote' /dev/null"
-  when:
-    - not (is_docker_build | default(false))
-    - not (omarchy_mode | default(false))
+  when: not (omarchy_mode | default(false))
   no_log: true
 
 - name: "{{ ansible_facts.distribution }} | Install GUI packages"
@@ -62,9 +60,7 @@
   community.general.pacman:
     name: "{{ item }}"
     state: present
-  when:
-    - not (is_docker_build | default(false))
-    - not (omarchy_mode | default(false))
+  when: not (omarchy_mode | default(false))
   loop:
     - virt-viewer         # used by SPICE on Proxmox
     - ddcui               # GUI to control brightness for external monitors — now in the official `extra` repo, no longer AUR-only
@@ -75,16 +71,13 @@
   ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/tasks/omarchy_pkg.yml"
   vars:
     omarchy_pkg_names: [virt-viewer, ddcui]
-  when: not (is_docker_build | default(false))
 
 - name: "{{ ansible_facts.distribution }} | Install GUI packages already in Omarchy"
   become: true
   community.general.pacman:
     name: gnome-calculator
     state: present
-  when:
-    - not (is_docker_build | default(false))
-    - not (omarchy_mode | default(false))
+  when: not (omarchy_mode | default(false))
 
 # flameshot doesn't work well on Wayland and, on Omarchy, is redundant — Omarchy
 # ships its own screenshot tool with built-in OCR (grim+slurp+satty+tesseract,
@@ -93,7 +86,5 @@
 # from — see the google-chrome role for the full explanation.
 - name: "{{ ansible_facts.distribution }} | install flameshot (AUR)"
   ansible.builtin.shell: "script -qec 'echo {{ ansible_become_pass }} | sudo -S -v >/dev/null 2>&1 && yay -S --needed --noconfirm --answerclean None --answerdiff None --answeredit None flameshot-git' /dev/null"
-  when:
-    - not (is_docker_build | default(false))
-    - not (omarchy_mode | default(false))
+  when: not (omarchy_mode | default(false))
   no_log: true
