@@ -1,0 +1,4 @@
+# DS-0010 (sudo in Dockerfile): accepted on purpose. The image is a test
+# environment that builds AUR packages as a non-root user (makepkg refuses to run
+# as root), and that user needs sudo to install them.
+DS-0010

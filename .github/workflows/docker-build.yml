@@ -1,7 +1,8 @@
 name: Build & Publish CLI Image
 
 # The full pipeline (build, smoke test, scan, SBOM, sign) runs ONLY when a `v*`
-# tag is pushed. Pushes to main and pull requests run just the Dockerfile lint.
+# tag is pushed. Pushes to main and pull requests run just the lint (actionlint
+# and hadolint); the security scan lives in security.yml.
 # For those, skip it when only files that don't end up in (or affect) the image
 # change: docs, license, local tooling, and workflow-unrelated helpers.
 # `.dockerignore` and `.hadolint.yaml` are deliberately NOT listed — they change
@@ -44,13 +45,10 @@ env:
 
 jobs:
   lint:
-    name: Lint Dockerfile
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hadolint/hadolint-action@v3.1.0
-        with:
-          dockerfile: Dockerfile
+    name: Lint
+    permissions:
+      contents: read
+    uses: frankjuniorr/github-pipelines/.github/workflows/lint.yml@v1
 
   build:
     name: Build & Smoke Test
@@ -208,4 +206,4 @@ jobs:
           DIGEST: ${{ needs.build.outputs.image-digest }}
         run: |
           cosign sign --yes \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}
+            "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${DIGEST}"

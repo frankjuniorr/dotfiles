@@ -58,7 +58,7 @@ Like Omarchy, this repo uses [`mise`](https://mise.jdx.dev) as the installer for
 `navi` cheatsheets live in `src/roles/navi/files/cheats/` (including one for `mise`). On Omarchy, the `omarchy` role adds **Dotfiles**, **Mise** and **Snippets** entries to the Omarchy menu (`~/.config/omarchy/extensions/omarchy-menu.jsonc`).
 
 # Docker image
-A CLI-only environment (`--tags cli`) is built from the `Dockerfile` and published to `ghcr.io/frankjuniorr/dotfiles-env` by GitHub Actions: pushes and PRs only run the Dockerfile lint, while pushing a `v*` tag runs the full pipeline (build, smoke test, Trivy scan, SBOM, cosign signature) and publishes the GitHub Release.
+A CLI-only environment (`--tags cli`) is built from the `Dockerfile` and published to `ghcr.io/frankjuniorr/dotfiles-env` by GitHub Actions: pushes and PRs only run the lint (actionlint and hadolint), while pushing a `v*` tag runs the full pipeline (build, smoke test, Trivy scan, SBOM, cosign signature) and publishes the GitHub Release. Separately, every PR and push to `main` runs a security scan (gitleaks over the full history, Trivy over the repository files).
 
 To release, run `just release X.Y.Z` (or `X.Y.Z-rc.N` for a pre-release) on a clean working tree. It updates `CHANGELOG.md`, commits, tags `vX.Y.Z` on the default branch and pushes. The release notes come from the shared [release workflow](https://github.com/frankjuniorr/github-pipelines/blob/v1/docs/release.md) (git-cliff, plus an AI summary when the `OPENROUTER_API_KEY` secret is set), and the SBOM is attached to the release.
 ```bash
