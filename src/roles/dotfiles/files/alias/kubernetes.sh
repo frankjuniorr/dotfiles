@@ -3,6 +3,11 @@
 #################################################################
 
 # ----------------------------------------------------------------------
+# Kubeconfigs: homelab first (its current-context wins), then the default one.
+# A KUBECONFIG already set from the outside is kept as is.
+export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/homelab.yaml:$HOME/.kube/config}"
+
+# ----------------------------------------------------------------------
 # Command Shadows
 alias k="kubecolor"
 
