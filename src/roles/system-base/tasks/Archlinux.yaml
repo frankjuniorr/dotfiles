@@ -27,12 +27,13 @@
     - "duf"               # Better 'df' alternative
     - tree                # directory listing as a tree (fallback for eza --tree in cf.sh)
     - nmap                # network/port scanner (not in the mise registry; used by cheats/security.cheat)
+    - ansible-lint        # playbook linter (not in the mise registry; used by the git pre-commit hook)
   when: not (omarchy_mode | default(false))
 
 - name: "{{ ansible_facts.distribution }} | Install packages via Omarchy CLI"
   ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/tasks/omarchy_pkg.yml"
   vars:
-    omarchy_pkg_names: [stow, curl, wget, yq, ffmpeg, ncdu, figlet, bc, sshs, zip, unrar, duf, tree, nmap]
+    omarchy_pkg_names: [stow, curl, wget, yq, ffmpeg, ncdu, figlet, bc, sshs, zip, unrar, duf, tree, nmap, ansible-lint]
 
 - name: "{{ ansible_facts.distribution }} | Install packages already in Omarchy"
   become: true

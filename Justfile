@@ -10,6 +10,13 @@ install-hooks:
 	@echo "Hook installed successfully."
 
 ############################################################################
+# LINT
+############################################################################
+# Roda o ansible-lint no repositório inteiro
+lint:
+	@scripts/lint.sh
+
+############################################################################
 # RELEASE (needs git, gh, curl and docker)
 ############################################################################
 # Update CHANGELOG.md, commit, tag vX.Y.Z and push. Usage: just release 1.2.3

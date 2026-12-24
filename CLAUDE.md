@@ -46,6 +46,7 @@ ansible-galaxy install -r requirements/common.yml
 
 ```bash
 just install-hooks    # install the git pre-commit hook
+just lint             # ansible-lint over the whole repo
 just plugin on|off    # toggle the beautiful_output callback
 just release X.Y.Z    # changelog, commit, tag and push (needs a clean tree; only when asked)
 ```
@@ -113,7 +114,9 @@ Example: `nmap` is not in the mise registry, so it comes from the Omarchy packag
 Defined by `default_roles` in `vars.yaml`: system base and `mise` (must precede every role that installs through it) → 1Password and git → CLI tools → fonts/terminal/shell → peripherals → DevOps and Kubernetes → GUI apps → `gnome` → `dotfiles` → `omarchy`.
 
 ### Git Hook
-`scripts/pre-commit.sh` (install with `just install-hooks`) makes scripts executable, turns the `beautiful_output` plugin on and re-stages the staged files (whole files, so partial staging is lost).
+`scripts/pre-commit.sh` (install with `just install-hooks`; re-run it after editing the script, since the hook is a copy) makes scripts executable, turns the `beautiful_output` plugin on, runs ansible-lint and re-stages the staged files (whole files, so partial staging is lost). A lint failure blocks the commit, as does a missing `ansible-lint` (installed by the `system-base` role).
+
+Always lint through `just lint` / `scripts/lint.sh`, not plain `ansible-lint`: the script sets `ANSIBLE_PLAYBOOK_DIR` so the `roles/common` includes resolve. It lints the whole working tree, unstaged and untracked files included. Config is in `.ansible-lint`; violations older than the hook are baselined per file and rule in `.ansible-lint-ignore`. Fix new violations instead of adding entries there, and delete an entry once its file is clean.
 
 ### Custom Ansible Callback
 `src/callback_plugins/beautiful_output.py` — custom plugin for styled playbook output. Enabled in the committed `src/ansible.cfg` (the pre-commit hook turns it back on). Disable it while debugging:
