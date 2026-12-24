@@ -1,0 +1,8 @@
+---
+# gcloud (Google Cloud CLI) comes from mise on every host, so there are no
+# per-distro task files. `gcloud auth login` stays manual: no credentials are
+# handled by this repo.
+- name: "GCLOUD | Install via mise"
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/tasks/mise_tool.yml"
+  vars:
+    mise_tools: [gcloud]

@@ -76,8 +76,8 @@
   ansible.builtin.copy:
     src: "{{ lookup('ansible.builtin.env', 'OMARCHY_PATH') | default('/usr/share/omarchy', true) }}/config/tmux/tmux.conf"
     dest: "{{ ansible_facts.user_dir }}/.config/tmux/tmux.conf"
-    remote_src: yes
-    force: no
+    remote_src: true
+    force: false
   when: omarchy_mode | default(false)
   tags: [configs]
 
@@ -97,7 +97,7 @@
     src: "{{ role_path }}/files/tmux/{{ item }}"
     dest: "{{ ansible_facts.user_dir }}/.config/tmux/{{ item }}"
     state: link
-    force: yes
+    force: true
   loop:
     - general.conf
     - keybindings.conf
@@ -115,7 +115,7 @@
       source-file {{ ansible_facts.user_dir }}/.config/tmux/plugins.conf
 
       run "{{ ansible_facts.user_dir }}/.config/tmux/plugins/tpm/tpm"
-    create: yes
+    create: true
   when: omarchy_mode | default(false)
   tags: [configs]
 
@@ -124,7 +124,7 @@
     src: "{{ role_path }}/files/tmux/{{ item }}"
     dest: "{{ ansible_facts.user_dir }}/.config/tmux/{{ item }}"
     state: link
-    force: yes
+    force: true
   loop:
     - general.conf
     - keybindings.conf
@@ -139,7 +139,7 @@
     src: "{{ role_path }}/files/themes"
     dest: "{{ ansible_facts.user_dir }}/.config/tmux/themes"
     state: link
-    force: yes
+    force: true
   when: not (omarchy_mode | default(false))
   tags: [configs]
 
@@ -178,10 +178,10 @@
   ansible.builtin.git:
     repo: "{{ item.repo }}"
     dest: "{{ ansible_facts.user_dir }}/.config/tmux/plugins/{{ item.name }}"
-    update: yes
+    update: true
   loop:
     - { name: "tmux-everforest", repo: "https://github.com/TanglingTreats/tmux-everforest" }
-    - { name: "tmux",            repo: "https://github.com/catppuccin/tmux" }
-    - { name: "tmux-gruvbox",    repo: "https://github.com/egel/tmux-gruvbox" }
-    - { name: "nord-tmux",       repo: "https://github.com/arcticicestudio/nord-tmux" }
+    - { name: "tmux", repo: "https://github.com/catppuccin/tmux" }
+    - { name: "tmux-gruvbox", repo: "https://github.com/egel/tmux-gruvbox" }
+    - { name: "nord-tmux", repo: "https://github.com/arcticicestudio/nord-tmux" }
   when: not (omarchy_mode | default(false))

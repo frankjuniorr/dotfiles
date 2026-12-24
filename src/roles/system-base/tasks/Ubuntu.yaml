@@ -36,6 +36,7 @@
     - ncdu
     - figlet
     - nmap
+    - ansible-lint
 
 - name: "{{ ansible_facts.distribution }} | Install GUI tools"
   become: true
@@ -98,7 +99,7 @@
       ansible.builtin.systemd:
         name: keyboard-setup.service
         state: restarted
-        enabled: yes
+        enabled: true
       when: keyboard_file_status.changed or keyboard_config_status.changed
 
 - name: "{{ ansible_facts.distribution }} | Enable Dark Mode on Ubuntu"

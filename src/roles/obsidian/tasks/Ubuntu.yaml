@@ -3,5 +3,5 @@
   become: true
   community.general.snap:
     name: obsidian
-    classic: yes
+    classic: true
     state: present

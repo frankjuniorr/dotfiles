@@ -21,7 +21,7 @@
 - name: "SPLIT-KEYBOARD | Get latest Vial release"
   ansible.builtin.uri:
     url: https://api.github.com/repos/vial-kb/vial-gui/releases/latest
-    return_content: yes
+    return_content: true
   register: vial_release_info
   changed_when: false
   when: omarchy_mode | default(false)
@@ -52,7 +52,7 @@
     src: "{{ role_path }}/files/vial.desktop"
     dest: "{{ ansible_facts.user_dir }}/.local/share/applications/vial.desktop"
     state: link
-    force: yes
+    force: true
   when: omarchy_mode | default(false)
   tags: [configs]
 

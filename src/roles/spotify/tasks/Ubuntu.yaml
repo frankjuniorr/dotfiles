@@ -1,6 +1,6 @@
 ---
 - name: "SPOTIFY | Install"
-  become: yes
+  become: true
   community.general.snap:
     name: spotify
     state: present

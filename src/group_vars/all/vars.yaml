@@ -25,12 +25,14 @@ cli_roles:
   - yazi
   - sesh
   - navi
+  - restic
   - neovim
   - starship
   - zsh
   - tmux
   - docker
   - terraform
+  - gcloud
   - go
   - kubernetes
   - dotfiles
@@ -41,6 +43,9 @@ gui_roles:
   - solaar
   - funny-apps
   - split-keyboard
+
+  # Orca (agentic IDE, AppImage)
+  - orca
   - dropbox
   - insync
   - vscode
@@ -69,6 +74,7 @@ default_roles:
   - yazi
   - sesh
   - navi
+  - restic
   - neovim
 
   # Terminal
@@ -88,6 +94,7 @@ default_roles:
   # Devops tools
   - docker
   - terraform
+  - gcloud
   - go
 
   # Kubernetes tools

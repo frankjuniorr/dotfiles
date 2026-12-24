@@ -1,0 +1,15 @@
+---
+# Used by scripts/lint.sh (`just lint` and the git pre-commit hook). Violations that predate the hook are baselined per
+# file and rule in .ansible-lint-ignore.
+offline: true
+
+exclude_paths:
+  - .git/
+  - .ansible/
+  # dotfiles and third-party plugins symlinked into $HOME, not Ansible code
+  - src/roles/*/files/
+
+# Repo-wide conventions that new roles follow on purpose:
+skip_list:
+  - name[template]  # "{{ ansible_facts.distribution }} | ..." task names
+  - var-naming[no-role-prefix]  # e.g. system_distribution_config in every dispatcher

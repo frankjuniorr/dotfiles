@@ -1,0 +1,42 @@
+# Orca (https://github.com/stablyai/orca) — agentic IDE. Not in the mise
+# registry (checked) and not in the Arch repos, so it's kept as an AppImage in
+# primary_installation_path (~/.local/bin/orca), like Vial in split-keyboard.
+# The AppImage itself is not downloaded here: drop it at ~/.local/bin/orca
+# (chmod +x) by hand; this role only wires up the launcher entry and icon.
+#
+# Omarchy-only for now, same reasoning as split-keyboard.
+
+- name: "ORCA | Install fuse2/fuse3 via Omarchy CLI (AppImage runtime dependency)"
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/tasks/omarchy_pkg.yml"
+  vars:
+    omarchy_pkg_names: [fuse2, fuse3]
+  when: omarchy_mode | default(false)
+
+- name: "ORCA | Ensure launcher and icon directories exist"
+  ansible.builtin.file:
+    path: "{{ ansible_facts.user_dir }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - .local/share/applications
+    - .local/share/icons/hicolor/256x256/apps
+  when: omarchy_mode | default(false)
+  tags: [configs]
+
+- name: "ORCA | Symlink Orca desktop entry"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/orca.desktop"
+    dest: "{{ ansible_facts.user_dir }}/.local/share/applications/orca.desktop"
+    state: link
+    force: yes
+  when: omarchy_mode | default(false)
+  tags: [configs]
+
+- name: "ORCA | Symlink Orca icon"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/orca-ide.png"
+    dest: "{{ ansible_facts.user_dir }}/.local/share/icons/hicolor/256x256/apps/orca-ide.png"
+    state: link
+    force: yes
+  when: omarchy_mode | default(false)
+  tags: [configs]

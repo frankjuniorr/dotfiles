@@ -9,6 +9,14 @@ ensure_plugin_on() {
   fi
 }
 
+run_lint() {
+  echo "Running ansible-lint..."
+  if ! scripts/lint.sh; then
+    echo "pre-commit: commit blocked, fix the ansible-lint errors above." >&2
+    exit 1
+  fi
+}
+
 add_git_files() {
   FILES=$(git diff --cached --name-only --diff-filter=ACMR)
   if [ -n "$FILES" ]; then
@@ -25,6 +33,7 @@ ensure_scripts_executable() {
 
 ensure_scripts_executable
 ensure_plugin_on
+run_lint
 add_git_files
 
 exit 0

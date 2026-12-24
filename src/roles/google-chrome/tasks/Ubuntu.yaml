@@ -5,22 +5,22 @@
     dest: /tmp/google-chrome-stable_current_amd64.deb
 
 - name: "Google Chrome | Install Google Chrome using dpkg"
-  become: yes
+  become: true
   ansible.builtin.command:
     cmd: dpkg -i /tmp/google-chrome-stable_current_amd64.deb
-  ignore_errors: yes
+  ignore_errors: true
 
 - name: "Google Chrome | Fix missing dependencies if any"
-  become: yes
+  become: true
   ansible.builtin.shell: apt install -f -y
-  ignore_errors: yes
+  ignore_errors: true
 
 - name: "Google Chrome | Fix broken dependencies"
-  become: yes
+  become: true
   ansible.builtin.shell: apt --fix-broken install -y
 
 - name: "Google Chrome | Install Google Chrome using dpkg again"
-  become: yes
+  become: true
   ansible.builtin.command:
     cmd: dpkg -i /tmp/google-chrome-stable_current_amd64.deb
 
@@ -45,7 +45,7 @@
   tags: [configs]
 
 - name: "Google Chrome | Register x-www-browser / gnome-www-browser alternatives"
-  become: yes
+  become: true
   community.general.alternatives:
     name: "{{ item }}"
     path: /usr/bin/google-chrome-stable

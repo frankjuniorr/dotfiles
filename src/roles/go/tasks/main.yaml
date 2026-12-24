@@ -37,4 +37,3 @@
     label: "{{ item.package }}"
   loop: "{{ go.packages }}"
   when: go.packages is defined
-

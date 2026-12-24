@@ -18,7 +18,7 @@
     remote_src: true
 
 - name: "Dropbox | Create symbolic link for dropboxd"
-  become: yes
+  become: true
   ansible.builtin.file:
     src: /opt/dropbox/.dropbox-dist/dropboxd
     dest: /usr/bin/dropbox
@@ -31,7 +31,7 @@
     mode: '0755'
 
 - name: "Dropbox | Copy dropbox.desktop to /usr/share/applications"
-  become: yes
+  become: true
   ansible.builtin.copy:
     src: "{{ role_path }}/files/dropbox.desktop"
     dest: /usr/share/applications/dropbox.desktop

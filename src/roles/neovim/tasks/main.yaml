@@ -66,5 +66,3 @@
   # mise shims on PATH explicitly.
   environment:
     PATH: "{{ ansible_facts.user_dir }}/.local/share/mise/shims:{{ ansible_facts.user_dir }}/.local/bin:{{ ansible_facts.env.PATH }}"
-
-

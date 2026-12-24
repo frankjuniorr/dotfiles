@@ -6,13 +6,13 @@
 # apt-key is gone on Ubuntu 26.04: deb822_repository fetches the key (id ACCAF35C)
 # from the Ubuntu keyserver itself.
 - name: "Insync | Install python3-debian (for deb822_repository)"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: python3-debian
     state: present
 
 - name: "Insync | Add Insync repository"
-  become: yes
+  become: true
   ansible.builtin.deb822_repository:
     name: insync
     types: [deb]
@@ -24,12 +24,12 @@
     state: present
 
 - name: "Insync | Update apt cache"
-  become: yes
+  become: true
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
 
 - name: "Insync | Install Insync"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: insync
     state: present

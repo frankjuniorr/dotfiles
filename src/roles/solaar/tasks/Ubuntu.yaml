@@ -5,7 +5,7 @@
   register: udev_rules_file
 
 - name: "Solaar | Copy udev rules"
-  become_user: yes
+  become_user: true
   ansible.builtin.copy:
     src: "{{ ansible_facts.user_dir }}/.local/share/solaar/udev-rules.d/42-logitech-unify-permissions.rules"
     dest: /etc/udev/rules.d/42-logitech-unify-permissions.rules
@@ -15,14 +15,14 @@
   when: udev_rules_file.stat.exists
 
 - name: "Solaar | Reload udev rules"
-  become_user: yes
+  become_user: true
   ansible.builtin.shell: udevadm control --reload-rules
   args:
     warn: false
   when: udev_rules_file.stat.exists
 
 - name: "Solaar | Remove apt locks"
-  become: yes
+  become: true
   ansible.builtin.file:
     path: "{{ item }}"
     state: absent
@@ -33,7 +33,7 @@
     - "/var/lib/dpkg/lock-frontend"
 
 - name: "Solaar | Install Python dependencies"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "{{ item }}"
     state: present
@@ -52,8 +52,8 @@
 # solaar is in Ubuntu's own apt repos (26.04 ships 1.1.x), so no PPA needed
 # (priority: mise > apt > GitHub releases; not in the mise registry).
 - name: "Solaar | Install solaar"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: solaar
     state: present
-    update_cache: yes
+    update_cache: true

@@ -21,5 +21,5 @@
   ansible.builtin.systemd:
     name: "insync@{{ host_user }}"
     state: started
-    enabled: yes
+    enabled: true
     scope: system  # Para serviços do sistema (remova se for `--user`)

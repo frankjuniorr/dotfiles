@@ -36,7 +36,7 @@
   tags: [configs]
 
 - name: "ZSH | Create symbolic link for .zshrc"
-  become: yes
+  become: true
   ansible.builtin.file:
     src: "{{ item.src }}"
     dest: "{{ item.dest }}"
@@ -53,5 +53,5 @@
   tags: [configs]
 
 - name: "ZSH | Change to zsh"
-  become: yes
+  become: true
   ansible.builtin.shell: "chsh -s $(which zsh) {{ host_user }}"
