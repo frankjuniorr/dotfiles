@@ -31,6 +31,7 @@ cli_roles:
   - tmux
   - docker
   - terraform
+  - gcloud
   - go
   - kubernetes
   - dotfiles
@@ -88,6 +89,7 @@ default_roles:
   # Devops tools
   - docker
   - terraform
+  - gcloud
   - go
 
   # Kubernetes tools
