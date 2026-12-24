@@ -26,6 +26,7 @@ cli_roles:
   - sesh
   - navi
   - restic
+  - restic_backup
   - neovim
   - starship
   - zsh
@@ -75,6 +76,7 @@ default_roles:
   - sesh
   - navi
   - restic
+  - restic_backup
   - neovim
 
   # Terminal

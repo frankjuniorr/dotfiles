@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily offsite backup of this PC
+
+[Timer]
+OnCalendar=*-*-* 12:00:00
+RandomizedDelaySec=15m
+# A run missed with the machine off happens at the next login
+Persistent=true
+
+[Install]
+WantedBy=timers.target

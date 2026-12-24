@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# restic with this PC's offsite repository and credentials: `restic-local snapshots`
+set -euo pipefail
+
+# restic is a mise shim; systemd user units do not have the shims on PATH
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+
+set -a
+. "$HOME/.config/restic-backup/env"
+set +a
+
+exec restic "$@"

@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Daily offsite backup of this PC. `restic-backup --test-alert` only sends a failure ping.
+# No retention here: the key cannot delete, `just backup-prune local` runs in the homelab.
+set -uo pipefail
+
+config_dir="$HOME/.config/restic-backup"
+state_dir="$HOME/.local/state/restic-backup"
+. "$config_dir/env"
+
+ping_check() {
+  if curl -fsS -m 10 --retry 5 --retry-all-errors -o /dev/null "$HEALTHCHECK_URL$1"; then
+    echo "healthcheck ping ok (${1:-success})"
+  else
+    echo "healthcheck ping failed (${1:-success})"
+    return 1
+  fi
+}
+
+if [[ "${1:-}" == "--test-alert" ]]; then
+  ping_check /fail
+  exit
+fi
+
+mkdir -p "$state_dir"
+
+# A catch-up run right after boot may start before the network is up
+for _ in {1..30}; do
+  getent hosts storage.googleapis.com >/dev/null && break
+  sleep 10
+done
+
+ping_check /start
+status=0
+
+# Entries of the paths file are relative to $HOME; the missing ones are reported and skipped
+paths=()
+while IFS= read -r entry; do
+  [[ -z "$entry" || "$entry" == \#* ]] && continue
+  if [[ -e "$HOME/$entry" ]]; then
+    paths+=("$HOME/$entry")
+  else
+    echo "skipping missing path: ~/$entry"
+  fi
+done <"$config_dir/paths"
+
+restic-local unlock
+
+if ((${#paths[@]})); then
+  restic-local backup --retry-lock 10m --tag local --exclude-caches \
+    --exclude-file "$config_dir/excludes" "${paths[@]}" || status=1
+else
+  echo "nothing to back up"
+  status=1
+fi
+
+# Weekly integrity check of the repository structure. Based on the last successful check
+# instead of the weekday, so a machine that was off on that day does not skip it.
+if [[ -z $(find "$state_dir" -maxdepth 1 -name last-check -mtime -7) ]]; then
+  if restic-local check --retry-lock 10m; then
+    touch "$state_dir/last-check"
+  else
+    status=1
+  fi
+fi
+
+if ((status == 0)); then
+  touch "$state_dir/last-success"
+  ping_check ""
+else
+  ping_check /fail
+fi
+exit "$status"

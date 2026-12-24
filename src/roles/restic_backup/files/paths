@@ -1,0 +1,28 @@
+# Paths of the offsite backup, relative to $HOME (files or directories).
+# Basis: the former backup-local routine and the local Duplicati job.
+
+# Secrets and keys
+.ssh
+.gnupg
+.aws
+.config/sops
+.config/homelab-iac
+.config/1Password/ssh/agent.toml
+.config/Vial/Vial.conf
+.local/share/keyrings
+.kube/config
+
+# Shell history (the current database, not the old one in .local/share/atuin)
+.atuin/data
+.bash_history
+
+# AI tools: configuration, memory and conversations
+.claude
+.claude.json
+.codex
+
+# Desktop customizations and personal files that are not synced anywhere
+.config/omarchy
+.config/hypr
+Documents
+Pictures
