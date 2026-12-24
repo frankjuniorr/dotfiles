@@ -54,6 +54,19 @@ Like Omarchy, this repo uses [`mise`](https://mise.jdx.dev) as the installer for
 - On Omarchy, tools it already ships (bat, fd, zoxide, eza, starship, fzf, neovim) are skipped.
 - `mise` only activates in interactive shells; Ansible tasks that call a mise-installed tool must put `~/.local/share/mise/shims` on `PATH` (or use `mise exec --`).
 
+## Offsite backup
+The `restic_backup` role sends a daily encrypted [restic](https://restic.net) backup of this PC to Google Cloud Storage through a systemd user timer. It only acts on a physical machine with 1Password signed in, and reads every credential from there (rendered to `~/.config/restic-backup/`, mode `0600`, never committed).
+
+```bash
+bin/dotfiles restic_backup                 # apply
+systemctl --user start restic-backup       # run now
+journalctl --user -u restic-backup         # logs
+restic-local snapshots                     # any restic command against the repository
+restic-local restore latest --target /tmp/restore --include "$HOME/.ssh"
+```
+
+What goes in and what stays out: `src/roles/restic_backup/files/paths` and `excludes`. Retention does not run on this machine, whose key cannot delete.
+
 ## Cheatsheets and the Omarchy menu
 `navi` cheatsheets live in `src/roles/navi/files/cheats/` (including one for `mise`). On Omarchy, the `omarchy` role adds **Dotfiles**, **Mise** and **Snippets** entries to the Omarchy menu (`~/.config/omarchy/extensions/omarchy-menu.jsonc`).
 

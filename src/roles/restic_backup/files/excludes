@@ -1,0 +1,36 @@
+# Regenerable data inside the paths of the backup. restic expands $HOME.
+node_modules
+__pycache__
+*.sqlite-shm
+*.db-shm
+
+# Claude Code: caches, per-session scratch state and re-downloadable plugins
+$HOME/.claude/backups
+$HOME/.claude/cache
+$HOME/.claude/chrome
+$HOME/.claude/debug
+$HOME/.claude/downloads
+$HOME/.claude/file-history
+$HOME/.claude/paste-cache
+$HOME/.claude/plugins/cache
+$HOME/.claude/plugins/marketplaces
+$HOME/.claude/plugins/synced
+$HOME/.claude/session-env
+$HOME/.claude/sessions
+$HOME/.claude/shell-snapshots
+$HOME/.claude/skills/synced
+$HOME/.claude/stats-cache.json
+$HOME/.claude/telemetry
+
+# Codex: caches, temporary files and runtime logs/state/queue
+$HOME/.codex/.tmp
+$HOME/.codex/cache
+$HOME/.codex/logs_*.sqlite*
+$HOME/.codex/models_cache.json
+$HOME/.codex/plugins
+$HOME/.codex/queue_*.sqlite*
+$HOME/.codex/shell_snapshots
+$HOME/.codex/skills/.system
+$HOME/.codex/state_*.sqlite*
+$HOME/.codex/thread-writer-locks
+$HOME/.codex/tmp

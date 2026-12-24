@@ -1,0 +1,8 @@
+[Unit]
+Description=Offsite backup of this PC (restic)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/restic-backup
+Nice=10
+IOSchedulingClass=idle

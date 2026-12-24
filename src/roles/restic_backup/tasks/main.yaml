@@ -1,0 +1,118 @@
+---
+# Offsite backup of this PC to Google Cloud Storage with restic (systemd user timer).
+# The key on this host can create and read, never delete: retention runs from the
+# homelab (`just backup-prune local`). restic itself comes from the `restic` role.
+#
+# There is a single repository for one machine, so the role only acts on physical
+# hosts with 1Password signed in: VMs and containers never write into it.
+- name: "RESTIC BACKUP | Detect virtualization"
+  ansible.builtin.command: systemd-detect-virt
+  register: restic_backup_virt
+  changed_when: false
+  failed_when: false
+  tags: [configs]
+
+- name: "RESTIC BACKUP | Check 1Password CLI auth"
+  ansible.builtin.command: op vault list
+  register: restic_backup_op
+  changed_when: false
+  failed_when: false
+  tags: [configs]
+
+- name: "RESTIC BACKUP | Configure"
+  when:
+    - restic_backup_virt.stdout == 'none'
+    - restic_backup_op.rc == 0
+  tags: [configs]
+  block:
+    # `op read` rejects the "|" in the vault name, hence `op item/document get`.
+    - name: "RESTIC BACKUP | Read the service account key from 1Password"
+      ansible.builtin.command: >-
+        op document get "GCP - Chave da service account restic-local"
+        --vault "{{ restic_backup_vault }}"
+      register: restic_backup_key
+      changed_when: false
+      no_log: true
+
+    - name: "RESTIC BACKUP | Read the repository password from 1Password"
+      ansible.builtin.command: >-
+        op item get "Restic - Senha do repositório local"
+        --vault "{{ restic_backup_vault }}" --fields password --reveal --format json
+      register: restic_backup_password
+      changed_when: false
+      no_log: true
+
+    - name: "RESTIC BACKUP | Read the repository and healthcheck from 1Password"
+      ansible.builtin.command: >-
+        op item get "Restic - Backup local (bucket e healthcheck)"
+        --vault "{{ restic_backup_vault }}" --fields repository,healthcheck_url --reveal --format json
+      register: restic_backup_target
+      changed_when: false
+      no_log: true
+
+    - name: "RESTIC BACKUP | Ensure directories exist"
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: "{{ restic_backup_config_dir }}", mode: "0700" }
+        - { path: "{{ primary_installation_path }}", mode: "0755" }
+        - { path: "{{ ansible_facts.user_dir }}/.config/systemd/user", mode: "0755" }
+
+    - name: "RESTIC BACKUP | Write the credentials"
+      ansible.builtin.copy:
+        dest: "{{ restic_backup_config_dir }}/{{ item.name }}"
+        content: "{{ item.content }}"
+        mode: "0600"
+      loop:
+        - { name: gcs-key.json, content: "{{ restic_backup_key.stdout }}" }
+        - { name: password, content: "{{ (restic_backup_password.stdout | from_json).value }}" }
+      loop_control:
+        label: "{{ item.name }}"
+      no_log: true
+
+    - name: "RESTIC BACKUP | Write the environment"
+      ansible.builtin.template:
+        src: env.j2
+        dest: "{{ restic_backup_config_dir }}/env"
+        mode: "0600"
+      vars:
+        restic_backup_fields: >-
+          {{ restic_backup_target.stdout | from_json | items2dict(key_name='label', value_name='value') }}
+      no_log: true
+
+    - name: "RESTIC BACKUP | Ensure the scripts are executable"
+      ansible.builtin.file:
+        path: "{{ role_path }}/files/{{ item }}"
+        mode: "0755"
+      loop: [restic-local, restic-backup]
+
+    - name: "RESTIC BACKUP | Symlink scripts, path lists and units"
+      ansible.builtin.file:
+        src: "{{ role_path }}/files/{{ item.src }}"
+        dest: "{{ item.dest }}"
+        state: link
+        force: true
+      loop:
+        - { src: restic-local, dest: "{{ primary_installation_path }}/restic-local" }
+        - { src: restic-backup, dest: "{{ primary_installation_path }}/restic-backup" }
+        - { src: paths, dest: "{{ restic_backup_config_dir }}/paths" }
+        - { src: excludes, dest: "{{ restic_backup_config_dir }}/excludes" }
+        - src: systemd/restic-backup.service
+          dest: "{{ ansible_facts.user_dir }}/.config/systemd/user/restic-backup.service"
+        - src: systemd/restic-backup.timer
+          dest: "{{ ansible_facts.user_dir }}/.config/systemd/user/restic-backup.timer"
+
+    - name: "RESTIC BACKUP | Check that the repository is reachable"
+      ansible.builtin.command: "{{ primary_installation_path }}/restic-local cat config"
+      changed_when: false
+      no_log: true
+
+    - name: "RESTIC BACKUP | Enable the daily backup timer"
+      ansible.builtin.systemd_service:
+        name: restic-backup.timer
+        scope: user
+        enabled: true
+        state: started
+        daemon_reload: true
