@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Orca
+GenericName=IDE
+Comment=Next-gen IDE for parallel agentic development
+Exec=orca %U
+Terminal=false
+Type=Application
+Icon=orca-ide
+StartupWMClass=orca
+Keywords=IDE;agent;agents;AI;coding;terminal;git;worktree;
+MimeType=text/markdown;text/csv;text/tab-separated-values;x-scheme-handler/orca;
+Categories=Development;IDE;

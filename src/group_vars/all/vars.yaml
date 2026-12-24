@@ -42,6 +42,9 @@ gui_roles:
   - solaar
   - funny-apps
   - split-keyboard
+
+  # Orca (agentic IDE, AppImage)
+  - orca
   - dropbox
   - insync
   - vscode
