@@ -1,0 +1,80 @@
+% 🗄️ restic, backup
+
+# Set the repository and password file for this shell (the other snippets use them)
+export RESTIC_REPOSITORY=<repository> RESTIC_PASSWORD_FILE=<password_file>
+
+# Initialize a new repository
+restic init
+
+# Back up a directory
+restic backup <directory>
+
+# Back up a directory excluding a pattern
+restic backup <directory> --exclude "<exclude_pattern>"
+
+# Back up a directory with a tag, excluding patterns listed in a file and cache directories
+restic backup <directory> --tag <tag> --exclude-file <exclude_file> --exclude-caches
+
+# Preview what a backup would upload, without writing anything
+restic backup <directory> --dry-run -vv
+
+# List snapshots
+restic snapshots
+
+# List the latest snapshot of each host and path
+restic snapshots --latest 1
+
+# List the files of a snapshot
+restic ls --long <snapshot_id>
+
+# Find a file by name or pattern in all snapshots
+restic find "<pattern>"
+
+# Restore a whole snapshot into a target directory
+restic restore <snapshot_id> --target <target_directory>
+
+# Restore only the paths matching a pattern from a snapshot
+restic restore <snapshot_id> --target <target_directory> --include "<pattern>"
+
+# Preview a restore, without writing anything
+restic restore <snapshot_id> --target <target_directory> --dry-run -vv
+
+# Mount the repository to browse snapshots as folders (Ctrl+C to unmount)
+restic mount <mount_point>
+
+# Preview which snapshots a retention policy would remove
+restic forget --keep-daily <keep_daily> --keep-weekly <keep_weekly> --keep-monthly <keep_monthly> --dry-run
+
+# Apply a retention policy and delete the unreferenced data
+restic forget --keep-daily <keep_daily> --keep-weekly <keep_weekly> --keep-monthly <keep_monthly> --prune
+
+# Remove one snapshot and delete the unreferenced data
+restic forget <snapshot_id> --prune
+
+# Delete data no longer referenced by any snapshot
+restic prune
+
+# Check the repository structure
+restic check
+
+# Check the repository and verify a random subset of the data
+restic check --read-data-subset <data_subset>
+
+# Show the size the latest snapshot would take when restored
+restic stats latest
+
+# Show the space actually used by the repository (deduplicated and compressed)
+restic stats --mode raw-data
+
+# Remove stale locks left by interrupted operations
+restic unlock
+
+$ directory: echo -e ".\n$HOME\n$HOME/Documents\n$HOME/.config"
+$ exclude_pattern: echo -e "node_modules\n.git\n.cache\n*.tmp\n*.iso"
+$ snapshot_id: echo latest; restic snapshots --json </dev/null 2>/dev/null | jq -r '.[] | "\(.short_id) \(.time[0:19]) \(.hostname) \(.paths | join(","))"' --- --column 1 --delimiter ' '
+$ target_directory: echo "/tmp/restic-restore"
+$ mount_point: echo "/tmp/restic-mount"
+$ keep_daily: echo -e "7\n14\n30"
+$ keep_weekly: echo -e "4\n8\n12"
+$ keep_monthly: echo -e "6\n12\n24"
+$ data_subset: echo -e "5%\n10%\n1/5\n500M"
