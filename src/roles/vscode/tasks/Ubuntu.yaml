@@ -6,21 +6,21 @@
     dest: /tmp/code-latest.deb
 
 - name: "VSCode | Install the Visual Studio Code .deb package"
-  become: yes
+  become: true
   ansible.builtin.command:
     cmd: "dpkg -i /tmp/code-latest.deb"
-  ignore_errors: yes
+  ignore_errors: true
 
 - name: "VSCode | Fix missing dependencies if any"
-  become: yes
+  become: true
   ansible.builtin.shell: apt install -f -y
-  ignore_errors: yes
+  ignore_errors: true
 
 - name: "VSCode | Fix broken dependencies"
-  become: yes
+  become: true
   ansible.builtin.shell: apt --fix-broken install -y
 
 - name: "VSCode | Re-install the Visual Studio Code .deb package to fix broken dependencies"
-  become: yes
+  become: true
   ansible.builtin.command:
     cmd: "dpkg -i /tmp/code-latest.deb"

@@ -32,7 +32,7 @@
     src: "{{ item.src }}"
     dest: "{{ item.dest }}"
     state: link
-    force: yes
+    force: true
   loop:
     - { src: "{{ role_path }}/files/config.yaml", dest: "{{ ansible_facts.user_dir }}/.config/navi/config.yaml" }
     - { src: "{{ role_path }}/files/cheats", dest: "{{ ansible_facts.user_dir }}/.config/navi/cheats" }

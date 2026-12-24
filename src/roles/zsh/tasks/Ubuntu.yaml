@@ -2,13 +2,13 @@
 # Ubuntu Installation
 ########################################################################################
 - name: "ZSH | Update APT package index"
-  become: yes
+  become: true
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
 
 - name: ZSH | Install Zsh
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: zsh
     state: present
-    install_recommends: yes
+    install_recommends: true

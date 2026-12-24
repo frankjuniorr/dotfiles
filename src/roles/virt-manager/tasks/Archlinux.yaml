@@ -1,6 +1,6 @@
 ---
 - name: "VIRT-MANAGER | Install"
-  become: yes
+  become: true
   community.general.pacman:
     name: "{{ item }}"
     state: present
@@ -23,33 +23,33 @@
     omarchy_pkg_names: [qemu-full, libvirt, virt-manager, virt-viewer, edk2-ovmf, dnsmasq, swtpm, guestfs-tools, libosinfo, tuned]
 
 - name: "VIRT-MANAGER | Ensure that images directory exists"
-  become: yes
+  become: true
   ansible.builtin.file:
     path: /var/lib/libvirt/images
     state: directory
     owner: "{{ host_user }}"
     group: libvirt
     mode: '0755'
-    recurse: yes
+    recurse: true
 
 - name: "VIRT-MANAGER | Ensure that service is up"
-  become: yes
+  become: true
   ansible.builtin.service:
     name: libvirtd.service
     state: started
-    enabled: yes
+    enabled: true
 
 - name: "VIRT-MANAGER | Add my user on the libvirt group"
-  become: yes
+  become: true
   ansible.builtin.user:
     name: "{{ host_user }}"
     groups: libvirt
-    append: yes
+    append: true
 
-- name: "VIRT-MANAGER | Check if default network already exists" 
+- name: "VIRT-MANAGER | Check if default network already exists"
   ansible.builtin.shell: "virsh net-list --all | grep -w 'default'"
   register: default_net_check
-  ignore_errors: yes
+  ignore_errors: true
   changed_when: false
 
 - name: "VIRT-MANAGER | define default network"
@@ -66,4 +66,3 @@
   loop:
     - "virsh net-start default"
     - "virsh net-autostart default"
-

@@ -1,6 +1,6 @@
 ---
 - name: "Funny Apps | Install Cmatrix"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "cmatrix"
     state: present

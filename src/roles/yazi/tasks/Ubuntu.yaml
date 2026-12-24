@@ -7,7 +7,7 @@
     mise_tools: [yazi, glow, ripgrep]
 
 - name: "YAZI | Install preview dependencies"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "{{ item }}"
     state: present

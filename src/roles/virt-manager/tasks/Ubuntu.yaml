@@ -1,10 +1,10 @@
 ---
 - name: "VIRT-MANAGER | Install packages"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "{{ item }}"
     state: present
-    update_cache: yes
+    update_cache: true
   loop:
     - qemu-kvm
     - qemu-utils
@@ -20,35 +20,35 @@
     - bridge-utils
 
 - name: "VIRT-MANAGER | Ensure that images directory exists"
-  become: yes
+  become: true
   ansible.builtin.file:
     path: /var/lib/libvirt/images
     state: directory
     owner: "{{ host_user }}"
     group: libvirt
     mode: '0755'
-    recurse: yes
+    recurse: true
 
 - name: "VIRT-MANAGER | Ensure that service is up"
-  become: yes
+  become: true
   ansible.builtin.service:
     name: libvirtd.service
     state: started
-    enabled: yes
+    enabled: true
 
 - name: "VIRT-MANAGER | Add user to libvirt and kvm groups"
-  become: yes
+  become: true
   ansible.builtin.user:
     name: "{{ host_user }}"
     groups:
       - libvirt
       - kvm
-    append: yes
+    append: true
 
 - name: "VIRT-MANAGER | Check if default network already exists"
   ansible.builtin.shell: "virsh net-list --all | grep -w 'default'"
   register: default_net_check
-  ignore_errors: yes
+  ignore_errors: true
   changed_when: false
 
 - name: "VIRT-MANAGER | Define default network"

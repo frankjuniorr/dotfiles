@@ -39,5 +39,5 @@
     src: "{{ role_path }}/files/agent.toml"
     dest: "{{ ansible_facts.user_dir }}/.config/1Password/ssh/agent.toml"
     state: link
-    force: yes
+    force: true
   tags: [configs]

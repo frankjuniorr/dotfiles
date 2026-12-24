@@ -55,7 +55,7 @@
     src: "{{ item.src }}"
     dest: "{{ item.dest }}"
     state: link
-    force: yes
+    force: true
   loop:
     - { src: "{{ role_path }}/files/template", dest: "{{ ansible_facts.user_dir }}/.config/git/template" }
   tags: [configs]
@@ -70,7 +70,7 @@
     src: "{{ role_path }}/files/config.personal"
     dest: "{{ ansible_facts.user_dir }}/.config/git/config.personal"
     state: link
-    force: yes
+    force: true
   when: omarchy_mode | default(false)
   tags: [configs]
 
@@ -81,7 +81,7 @@
     block: |
       [include]
           path = {{ ansible_facts.user_dir }}/.config/git/config.personal
-    create: yes
+    create: true
   when: omarchy_mode | default(false)
   tags: [configs]
 
@@ -90,7 +90,7 @@
     src: "{{ role_path }}/files/config.personal"
     dest: "{{ ansible_facts.user_dir }}/.config/git/config"
     state: link
-    force: yes
+    force: true
   when: not (omarchy_mode | default(false))
   tags: [configs]
 
@@ -99,6 +99,6 @@
     src: "{{ role_path }}/files/config.yml"
     dest: "{{ ansible_facts.user_dir }}/.config/lazygit/config.yml"
     state: link
-    force: yes
+    force: true
   when: not (omarchy_mode | default(false))
   tags: [configs]

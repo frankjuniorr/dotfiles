@@ -11,13 +11,13 @@
     src: "{{ role_path }}/files/systemd/tmuxinator-sessions.service"
     dest: "{{ ansible_facts.user_dir }}/.config/systemd/user/tmuxinator-sessions.service"
     state: link
-    force: yes
+    force: true
   tags: [configs]
 
 - name: "Tmuxinator | Enable tmuxinator-sessions service"
   ansible.builtin.systemd:
     name: tmuxinator-sessions.service
-    enabled: yes
+    enabled: true
     scope: user
-    daemon_reload: yes
+    daemon_reload: true
   tags: [configs]

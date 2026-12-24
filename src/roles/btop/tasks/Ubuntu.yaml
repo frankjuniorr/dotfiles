@@ -1,6 +1,6 @@
 ---
 - name: "BTOP | Install"
-  become: yes
+  become: true
   ansible.builtin.apt:
     name: "btop"
     state: present
