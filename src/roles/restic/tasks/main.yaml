@@ -1,0 +1,7 @@
+---
+# restic (backup CLI) comes from mise on every host, so there are no per-distro
+# task files. Repositories, passwords and schedules are not managed here.
+- name: "RESTIC | Install via mise"
+  ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/tasks/mise_tool.yml"
+  vars:
+    mise_tools: [restic]

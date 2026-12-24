@@ -25,6 +25,7 @@ cli_roles:
   - yazi
   - sesh
   - navi
+  - restic
   - neovim
   - starship
   - zsh
@@ -73,6 +74,7 @@ default_roles:
   - yazi
   - sesh
   - navi
+  - restic
   - neovim
 
   # Terminal

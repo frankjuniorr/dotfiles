@@ -48,7 +48,7 @@ It also installs my aliases and functions, organized as follows:
 - A directory named `commands` in the codebase, which maps to a `~/.bin` folder in the OS. This is used for larger scripts
 
 ## Tools are installed with mise
-Like Omarchy, this repo uses [`mise`](https://mise.jdx.dev) as the installer for CLI dev tools (bat, fd, fzf, neovim, tmux, navi, atuin, sesh, yazi, kubectl, helm, k9s, terraform, gcloud, go, ...) on Omarchy, Arch and Ubuntu.
+Like Omarchy, this repo uses [`mise`](https://mise.jdx.dev) as the installer for CLI dev tools (bat, fd, fzf, neovim, tmux, navi, atuin, sesh, yazi, restic, kubectl, helm, k9s, terraform, gcloud, go, ...) on Omarchy, Arch and Ubuntu.
 - The `mise` role runs right after `git`; roles declare their tools through the shared `src/roles/common/tasks/mise_tool.yml` (`mise use --global <tool>@latest`).
 - The system package manager (pacman/apt) is only used for what mise can't provide: GUI apps, system services, libraries, and things needed before mise exists (`jq`, `yq`, `zsh`, `docker`, `tmuxinator`, ...).
 - On Omarchy, tools it already ships (bat, fd, zoxide, eza, starship, fzf, neovim) are skipped.
