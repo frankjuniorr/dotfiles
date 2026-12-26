@@ -1,23 +1,15 @@
 ---
-- name: "Tmuxinator | Ensure systemd user directory exists"
+# The boot-time tmux sessions were removed. These two tasks clean up machines that
+# still have the unit. It is only disabled, never stopped: stopping it would kill
+# the tmux server that lives in its cgroup.
+- name: "Tmuxinator | Disable old tmuxinator-sessions service"
   ansible.builtin.file:
-    path: "{{ ansible_facts.user_dir }}/.config/systemd/user"
-    mode: "0755"
-    state: directory
+    path: "{{ ansible_facts.user_dir }}/.config/systemd/user/graphical-session.target.wants/tmuxinator-sessions.service"
+    state: absent
   tags: [configs]
 
-- name: "Tmuxinator | Symlink tmuxinator-sessions service"
+- name: "Tmuxinator | Remove old tmuxinator-sessions unit"
   ansible.builtin.file:
-    src: "{{ role_path }}/files/systemd/tmuxinator-sessions.service"
-    dest: "{{ ansible_facts.user_dir }}/.config/systemd/user/tmuxinator-sessions.service"
-    state: link
-    force: true
-  tags: [configs]
-
-- name: "Tmuxinator | Enable tmuxinator-sessions service"
-  ansible.builtin.systemd:
-    name: tmuxinator-sessions.service
-    enabled: true
-    scope: user
-    daemon_reload: true
+    path: "{{ ansible_facts.user_dir }}/.config/systemd/user/tmuxinator-sessions.service"
+    state: absent
   tags: [configs]

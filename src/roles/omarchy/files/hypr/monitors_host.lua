@@ -20,7 +20,8 @@
 
 -- GTK and XWayland scale, a whole number (Omarchy sets 2 until a scale is
 -- chosen in the panel, then follows the lowest monitor scale).
--- hl.env("GDK_SCALE", "1")
+-- Both monitors here run at scale 1; at 2, XWayland apps (Spotify) open zoomed.
+hl.env("GDK_SCALE", "1")
 
 -- Keep a monitor off, such as the phantom output an Apple 6K XDR can show.
 -- hl.monitor({ output = "DP-3", disabled = true })

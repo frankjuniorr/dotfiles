@@ -1,0 +1,11 @@
+#!/bin/sh
+# headersHelper of the "wikijs" MCP server: prints the Authorization header.
+# The token comes from private-env.sh (filled from 1Password by the dotfiles role),
+# so starting Claude Code never triggers a 1Password prompt.
+env_file="$HOME/.config/dotfiles/private-env.sh"
+[ -f "$env_file" ] && . "$env_file"
+if [ -z "$WIKIJS_API_TOKEN" ]; then
+  echo "WIKIJS_API_TOKEN missing from $env_file; run: dotfiles dotfiles" >&2
+  exit 1
+fi
+printf '{"Authorization":"Bearer %s"}\n' "$WIKIJS_API_TOKEN"

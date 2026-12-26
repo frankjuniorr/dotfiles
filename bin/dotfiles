@@ -366,8 +366,8 @@ tag_is_relevant() {
 }
 
 if tag_is_relevant && { ! command -v op >/dev/null 2>&1 || ! op vault list </dev/null >/dev/null 2>&1; }; then
-  print_warning "1Password not authenticated — GitHub token (gh CLI) and commit-signing config were skipped.
-To finish setup: log into 1Password, enable its SSH Agent (Settings → Developer → Use the SSH Agent), make sure your SSH key is in the vault, then re-run:
+  print_warning "1Password not authenticated — commit-signing config and private-env.sh (GitHub, Plane and Wiki.js tokens) were not generated or updated.
+To finish setup: log into the 1Password app, in Settings → Developer enable both \"Integrate with 1Password CLI\" and \"Use the SSH Agent\", make sure your SSH key is in the vault, then re-run:
   bin/dotfiles \"git\" && bin/dotfiles \"dotfiles\""
 fi
 
