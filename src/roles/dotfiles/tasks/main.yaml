@@ -9,13 +9,23 @@
   when: system_distribution_config.stat.exists
 
 
+# Only the symlinks in ~/.config/dotfiles are refreshed: private-env.sh is a
+# generated file that must survive a run made without 1Password access.
+- name: "DOTFILES | Find alias symlinks"
+  ansible.builtin.find:
+    paths: "{{ ansible_facts.user_dir }}/.config/dotfiles"
+    file_type: link
+    hidden: true
+  register: dotfiles_alias_links
+  tags: [configs]
+
 - name: "DOTFILES | Refresh folders"
   ansible.builtin.file:
     path: "{{ item }}"
     state: absent
-  loop:
-    - "{{ scripts_installation_path }}"
-    - "{{ ansible_facts.user_dir }}/.config/dotfiles/"
+  loop: >-
+    {{ [scripts_installation_path]
+       + (dotfiles_alias_links.files | map(attribute='path') | list) }}
   tags: [configs]
 
 
@@ -101,6 +111,16 @@
   no_log: true
   tags: [configs]
 
+- name: "DOTFILES | Read Wiki.js API token from 1Password"
+  ansible.builtin.command: >-
+    op item get "Wiki.js - Access Token Claude Code"
+    --vault "Homelab | Local" --fields credential --reveal
+  register: op_wikijs_token
+  when: op_status.rc == 0
+  changed_when: false
+  no_log: true
+  tags: [configs]
+
 - name: "DOTFILES | generate private environment variables"
   ansible.builtin.template:
     src: "private-env.sh.j2"
@@ -109,7 +129,23 @@
   vars:
     vault_github_token: "{{ op_github_token.stdout }}"
     plane_api_key: "{{ op_plane_token.stdout }}"
+    wikijs_api_token: "{{ op_wikijs_token.stdout }}"
   when: op_status.rc == 0
+  tags: [configs]
+
+- name: "DOTFILES | Ensure local bin directory exists"
+  ansible.builtin.file:
+    path: "{{ ansible_facts.user_dir }}/.local/bin"
+    mode: "0755"
+    state: directory
+  tags: [configs]
+
+- name: "DOTFILES | Symlink Wiki.js MCP headers helper"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/claude/wikijs-mcp-headers"
+    dest: "{{ ansible_facts.user_dir }}/.local/bin/wikijs-mcp-headers"
+    state: link
+    force: true
   tags: [configs]
 
 - name: "DOTFILES | Ensure systemd user directory exists"
