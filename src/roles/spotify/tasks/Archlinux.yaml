@@ -1,38 +1,40 @@
 ---
-# Omarchy already ships spotify — skip it, cava isn't included so install it anywhere.
-- name: "SPOTIFY | Install packages already in Omarchy"
+# Omarchy does not preinstall the spotify package (only a web app launcher), so
+# it is installed here: pacman on plain Arch, omarchy-pkg-add on Omarchy.
+- name: "SPOTIFY | Install packages"
   become: true
   community.general.pacman:
-    name: spotify
+    name: [spotify, cava]
     state: present
   when: not (omarchy_mode | default(false))
 
-- name: "SPOTIFY | Install remaining packages"
-  become: true
-  community.general.pacman:
-    name: cava
-    state: present
-  when: not (omarchy_mode | default(false))
-
-# cava is an official-repo package and isn't shipped by Omarchy.
-- name: "SPOTIFY | Install remaining packages via Omarchy CLI"
+- name: "SPOTIFY | Install packages via Omarchy CLI"
   ansible.builtin.include_tasks: "{{ playbook_dir }}/roles/common/tasks/omarchy_pkg.yml"
   vars:
-    omarchy_pkg_names: [cava]
+    omarchy_pkg_names: [spotify, cava]
+
+# Left over from spotify-launcher, which the spotify package does not use.
+- name: "SPOTIFY | Remove stale spotify-launcher.conf"
+  ansible.builtin.file:
+    path: "{{ ansible_facts.user_dir }}/.config/spotify/spotify-launcher.conf"
+    state: absent
+  tags: [configs]
 
 - name: "SPOTIFY | Ensure config directory exists"
   ansible.builtin.file:
-    path: "{{ ansible_facts.user_dir }}/.config/spotify"
+    path: "{{ ansible_facts.user_dir }}/.config"
     mode: "0755"
     state: directory
+  tags: [configs]
 
-- name: "SPOTIFY | Fix Wayland issue"
-  ansible.builtin.copy:
-    src: "{{ role_path }}/files/spotify-launcher.conf"
-    dest: "{{ ansible_facts.user_dir }}/.config/spotify"
-    mode: '0755'
-    remote_src: true
+# /usr/bin/spotify reads extra command-line flags from this file.
+- name: "SPOTIFY | Symlink spotify-flags.conf"
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/spotify-flags.conf"
+    dest: "{{ ansible_facts.user_dir }}/.config/spotify-flags.conf"
+    state: link
     force: true
+  tags: [configs]
 
 # TODO: Essa instalação está comentada temporariamente,
 #  porque ela demora muito, e não é prioritária agora
