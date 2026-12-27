@@ -36,6 +36,40 @@
       ansible.builtin.shell: "omarchy-default-browser chrome"
       changed_when: true
 
+    # Home Assistant web app. Installed only when the launcher is missing and HA
+    # answers over HTTPS (certificate validated: homelab CA), so a machine off
+    # the LAN/VPN, or without the CA yet, skips it instead of failing. The icon
+    # is probed too, since omarchy-webapp-install aborts when it can't get it.
+    - name: "OMARCHY | Home Assistant | Check launcher"
+      ansible.builtin.stat:
+        path: "{{ omarchy_home_assistant_desktop }}"
+      register: omarchy_home_assistant_launcher
+      vars:
+        omarchy_home_assistant_desktop: "{{ ansible_facts.user_dir }}/.local/share/applications/Home Assistant.desktop"
+
+    - name: "OMARCHY | Home Assistant | Install web app"
+      when: not omarchy_home_assistant_launcher.stat.exists
+      block:
+        - name: "OMARCHY | Home Assistant | Check it is reachable"
+          ansible.builtin.uri:
+            url: "{{ item }}"
+            timeout: 5
+          loop:
+            - "{{ omarchy_home_assistant_url }}"
+            - "{{ omarchy_home_assistant_icon_url }}"
+          register: omarchy_home_assistant_probe
+          failed_when: false
+
+        - name: "OMARCHY | Home Assistant | Create launcher"
+          ansible.builtin.command:
+            argv:
+              - omarchy-webapp-install
+              - Home Assistant
+              - "{{ omarchy_home_assistant_url }}"
+              - "{{ omarchy_home_assistant_icon_url }}"
+            creates: "{{ ansible_facts.user_dir }}/.local/share/applications/Home Assistant.desktop"
+          when: omarchy_home_assistant_probe.results | map(attribute='status') | list == [200, 200]
+
     # omarchy-update calls `omarchy-hook post-update`, which runs everything in
     # this directory (Omarchy itself ships a `.sample` file here — skipped by
     # omarchy-hook, harmless to sit next to). Symlinked (not omarchy-hook-install's

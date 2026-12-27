@@ -67,8 +67,10 @@ restic-local restore latest --target /tmp/restore --include "$HOME/.ssh"
 
 What goes in and what stays out: `src/roles/restic_backup/files/paths` and `excludes`. Retention does not run on this machine, whose key cannot delete.
 
-## Cheatsheets and the Omarchy menu
+## Cheatsheets, web apps and the Omarchy menu
 `navi` cheatsheets live in `src/roles/navi/files/cheats/` (including one for `mise`). On Omarchy, the `omarchy` role adds **Dotfiles**, **Mise** and **Snippets** entries to the Omarchy menu (`~/.config/omarchy/extensions/omarchy-menu.jsonc`).
+
+On Omarchy, the same role also installs a **Home Assistant** web app, only when it answers over HTTPS; otherwise the step is skipped and a later run installs it.
 
 # Releases
 To release, run `just release X.Y.Z` (or `X.Y.Z-rc.N` for a pre-release) on a clean working tree. It updates `CHANGELOG.md`, commits, tags `vX.Y.Z` on the default branch and pushes. The release notes come from the shared [release workflow](https://github.com/frankjuniorr/github-pipelines/blob/v1/docs/release.md) (git-cliff, plus an AI summary when the `OPENROUTER_API_KEY` secret is set).
